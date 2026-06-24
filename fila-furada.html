@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Fila Furada — Teoria das Chances em Concursos Fiscais</title>
+<style>
+
+/* ============ TOKENS ============ */
+:root{
+  --ink:#1a1f1a;
+  --paper:#f0eee4;
+  --paper-2:#e7e3d4;
+  --selo-verde:#1f4d3a;
+  --selo-verde-2:#2e6b50;
+  --carimbo:#8a2e22;
+  --carimbo-2:#b8462f;
+  --ouro:#a9842f;
+  --linha:#c9c2a6;
+  --linha-forte:#3a3a30;
+  --cinza-texto:#54544a;
+  --branco-doc:#fbfaf5;
+  --mono:"JetBrains Mono", "IBM Plex Mono", monospace;
+  --serif:"Source Serif Pro", "Iowan Old Style", Georgia, serif;
+  --display:"Fraunces", Georgia, serif;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:16px;
+  line-height:1.5;
+  background-image:
+    radial-gradient(ellipse at top left, rgba(31,77,58,0.04), transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(138,46,34,0.04), transparent 50%);
+}
+
+/* paper grain texture */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  pointer-events:none;
+  z-index:999;
+  opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+/* ============ HEADER / SELO ============ */
+header.top{
+  padding:56px 0 38px;
+  border-bottom:3px double var(--linha-forte);
+  position:relative;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--carimbo);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+.eyebrow::before{content:"§"; font-size:14px;}
+.eyebrow .num{color:var(--cinza-texto);}
+
+h1.title{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(38px, 6vw, 72px);
+  line-height:0.98;
+  margin:0 0 18px;
+  letter-spacing:-0.01em;
+  color:var(--ink);
+}
+h1.title em{
+  font-style:italic;
+  color:var(--selo-verde);
+  font-weight:500;
+}
+
+.subtitle{
+  font-size:18px;
+  max-width:680px;
+  color:var(--cinza-texto);
+  margin:0 0 8px;
+}
+.subtitle strong{color:var(--ink); font-weight:600;}
+
+.stamp{
+  position:absolute;
+  top:48px; right:28px;
+  width:128px; height:128px;
+  border:3px solid var(--carimbo);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  transform:rotate(-12deg);
+  opacity:0.85;
+  font-family:var(--mono);
+}
+.stamp-inner{
+  text-align:center;
+  color:var(--carimbo);
+  font-size:10.5px;
+  letter-spacing:0.08em;
+  line-height:1.5;
+  text-transform:uppercase;
+  font-weight:700;
+}
+.stamp-inner .big{font-size:22px; display:block; font-family:var(--display); letter-spacing:0;}
+@media (max-width:760px){ .stamp{display:none;} }
+
+
+img {
+    width: 100%; /* Ocupa toda a largura disponível */
+    max-width: 900px; /* Garante que não passe da largura da tela */
+    height: auto; /* Calcula a altura proporcionalmente, eliminando espaços em branco */
+    display: block; /* Remove pequenos espaços em branco nativos de elementos inline */
+    margin:0 auto;
+}
+
+/* ============ SECTION GENERIC ============ */
+section{padding:54px 0; width:90%; margin:0 auto;}
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin-bottom:30px;
+  border-bottom:1px solid var(--linha);
+  padding-bottom:14px;
+}
+.section-head .idx{
+  font-family:var(--mono);
+  color:var(--ouro);
+  font-size:13px;
+  letter-spacing:0.1em;
+}
+.section-head h2{
+  font-family:var(--display);
+  font-size:30px;
+  font-weight:600;
+  margin:0;
+}
+.section-head .desc{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--cinza-texto);
+  margin-left:auto;
+  text-align:right;
+  max-width:325px;
+  display:none;
+}
+@media (min-width:900px){ .section-head .desc{display:block;} }
+
+p.lead{
+  font-size:17px;
+  color:var(--cinza-texto);
+  max-width:760px;
+}
+p.lead strong{color:var(--ink);}
+
+/* ============ THESIS / INTRO ============ */
+.thesis-grid{
+  display:block;
+  grid-template-columns: 1.3fr 1fr;
+  gap:48px;
+  align-items:start;
+}
+@media (max-width:860px){ .thesis-grid{grid-template-columns:1fr;} }
+
+
+
+.thesis-text p{margin:0 0 16px; color:var(--cinza-texto); font-size:16.5px;}
+.thesis-text strong{color:var(--ink);}
+.thesis-text .highlight{
+  background:linear-gradient(180deg, transparent 60%, rgba(169,132,47,0.28) 60%);
+}
+
+.funnel-card{
+  background:var(--branco-doc);
+  border:1px solid var(--linha);
+  padding:28px;
+  position:relative;
+}
+.funnel-card::before{
+  content:"FIG. 1";
+  position:absolute; top:-11px; left:24px;
+  background:var(--paper);
+  padding:0 8px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ouro);
+  letter-spacing:0.1em;
+}
+.funnel-caption{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--cinza-texto);
+  text-align:center;
+  margin-top:14px;
+  line-height:1.6;
+}
+
+
+/* ============ FACTOR PANEL ============ */
+.panel{
+  background:var(--branco-doc);
+  border:1px solid var(--linha);
+  padding:30px 30px 8px;
+  margin-bottom:24px;
+  position:relative;
+}
+.panel-tag{
+  position:absolute;
+  top:-1px; right:-1px;
+  background:var(--ink);
+  color:var(--paper);
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.08em;
+  padding:5px 11px;
+  text-transform:uppercase;
+}
+.panel-tag.pos{background:var(--selo-verde);}
+.panel-tag.mixed{background:var(--ouro);}
+
+.factor-row{
+  display:grid;
+  grid-template-columns: 280px 1fr;
+  gap:28px;
+  padding:22px 0;
+  border-bottom:1px solid var(--linha);
+}
+.factor-row:last-of-type{border-bottom:none;}
+@media (max-width:760px){
+  .factor-row{grid-template-columns:1fr; gap:12px;}
+}
+
+.factor-label{
+  font-family:var(--display);
+  font-size:17px;
+  font-weight:600;
+  color:var(--ink);
+}
+.factor-label .sub{
+  display:block;
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:13.5px;
+  color:var(--cinza-texto);
+  margin-top:4px;
+}
+.factor-weight{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:10.5px;
+  color:var(--ouro);
+  margin-top:8px;
+  letter-spacing:0.05em;
+}
+
+/* select pills */
+.pill-group{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.pill{
+  font-family:var(--mono);
+  font-size:12.5px;
+  padding:9px 14px;
+  border:1px solid var(--linha-forte);
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  transition:all 0.15s ease;
+  letter-spacing:0.01em;
+  border-radius:2px;
+}
+.pill:hover{background:rgba(31,77,58,0.07); border-color:var(--selo-verde);}
+.pill.active{
+  background:var(--selo-verde);
+  border-color:var(--selo-verde);
+  color:var(--branco-doc);
+  font-weight:600;
+}
+.pill.active.neg{background:var(--carimbo); border-color:var(--carimbo);}
+.pill.active.gold{background:var(--ouro); border-color:var(--ouro);}
+
+/* sliders */
+.slider-wrap{width:100%;}
+.slider-readout{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin-bottom:10px;
+}
+.slider-readout .val{
+  font-family:var(--mono);
+  font-size:22px;
+  font-weight:700;
+  color:var(--selo-verde);
+}
+.slider-readout .val .unit{font-size:13px; color:var(--cinza-texto); font-weight:400;}
+.slider-readout .hint{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--cinza-texto);
+  text-align:right;
+  max-width:260px;
+}
+input[type=range]{
+  -webkit-appearance:none;
+  width:100%;
+  height:6px;
+  background:var(--linha);
+  border-radius:3px;
+  outline:none;
+  margin:6px 0;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:20px; height:20px;
+  border-radius:50%;
+  background:var(--selo-verde);
+  border:3px solid var(--branco-doc);
+  box-shadow:0 0 0 1px var(--selo-verde);
+  cursor:pointer;
+  margin-top:-1px;
+}
+input[type=range]::-moz-range-thumb{
+  width:20px; height:20px;
+  border-radius:50%;
+  background:var(--selo-verde);
+  border:3px solid var(--branco-doc);
+  box-shadow:0 0 0 1px var(--selo-verde);
+  cursor:pointer;
+}
+.scale-marks{
+  position:relative;
+  height:14px;
+  margin-top:2px;
+}
+.scale-marks span{
+  position:absolute;
+  transform:translateX(-50%);
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--cinza-texto);
+  white-space:nowrap;
+}
+.scale-marks span:first-child{transform:translateX(0);}
+.scale-marks span:last-child{transform:translateX(-100%);}
+
+/* outlier toggle */
+.outlier-toggle{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px dashed var(--linha);
+}
+.outlier-check{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-family:var(--mono);
+  font-size:12.5px;
+  color:var(--ink);
+  cursor:pointer;
+  user-select:none;
+}
+.outlier-check input[type=checkbox]{
+  appearance:none;
+  width:17px; height:17px;
+  min-width:17px;
+  border:1.5px solid var(--linha-forte);
+  border-radius:2px;
+  cursor:pointer;
+  position:relative;
+  margin-top:1px;
+  background:var(--branco-doc);
+}
+.outlier-check input[type=checkbox]:checked{
+  background:var(--carimbo);
+  border-color:var(--carimbo);
+}
+.outlier-check input[type=checkbox]:checked::after{
+  content:"✓";
+  position:absolute;
+  top:-3px; left:2.5px;
+  color:var(--branco-doc);
+  font-size:12px;
+  font-weight:700;
+}
+.outlier-check em{
+  font-style:italic;
+  color:var(--cinza-texto);
+  font-family:var(--serif);
+}
+.outlier-panel{
+  margin-top:16px;
+  padding:18px 18px 16px;
+  background:rgba(138,46,34,0.05);
+  border-left:3px solid var(--carimbo);
+}
+.outlier-panel .hint{ color:var(--carimbo); font-family:var(--mono); font-size:12px; line-height:1.6; }
+
+/* ============ RESULT DASHBOARD ============ */
+.dashboard{
+  background:var(--ink);
+  color:var(--paper);
+  border-radius:2px;
+  padding:44px;
+  position:relative;
+  overflow:hidden;
+}
+.dashboard::after{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(0deg, rgba(240,238,228,0.025) 0px, rgba(240,238,228,0.025) 1px, transparent 1px, transparent 26px);
+  pointer-events:none;
+}
+.dash-grid{
+  display:grid;
+  grid-template-columns: 320px 1fr;
+  gap:44px;
+  position:relative;
+  z-index:1;
+}
+@media (max-width:860px){ .dash-grid{grid-template-columns:1fr;} }
+
+.gauge-block{text-align:center;}
+.gauge-only{max-width:440px; margin:0 auto;}
+.gauge-only .gauge-verdict{font-size:24px;}
+.gauge-label{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--paper-2);
+  opacity:0.7;
+  margin-bottom:14px;
+}
+.gauge-verdict{
+  font-family:var(--display);
+  font-size:20px;
+  font-weight:600;
+  margin-top:14px;
+  min-height:54px;
+}
+.gauge-verdict .sub{
+  display:block;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:400;
+  color:var(--paper-2);
+  opacity:0.75;
+  margin-top:6px;
+  letter-spacing:0.02em;
+}
+
+.score-breakdown{font-family:var(--mono); font-size:12px;}
+.breakdown-row{
+  display:grid;
+  grid-template-columns: 170px 1fr 56px;
+  align-items:center;
+  gap:14px;
+  padding:9px 0;
+  border-bottom:1px solid rgba(240,238,228,0.12);
+}
+.breakdown-row .blabel{color:var(--paper-2); opacity:0.85;}
+.bbar-track{height:7px; background:rgba(240,238,228,0.12); border-radius:4px; overflow:hidden;}
+.bbar-fill{height:100%; border-radius:4px; transition:width 0.4s ease;}
+.breakdown-row .bval{text-align:right; color:var(--paper);}
+
+.verdict-divider{
+  border-top:1px solid rgba(240,238,228,0.18);
+  margin:22px 0;
+}
+
+.score-final{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-family:var(--mono);
+}
+.score-final .flabel{font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:var(--paper-2);}
+.score-final .fval{font-size:15px; font-weight:700;}
+
+/* ============ CHART ============ */
+.chart-card{
+  background:var(--branco-doc);
+  border:1px solid var(--linha);
+  padding:30px;
+  margin-top:24px;
+}
+.chart-card h3{
+  font-family:var(--display);
+  font-size:18px;
+  margin:0 0 4px;
+}
+.chart-card .chart-note{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--cinza-texto);
+  margin-bottom:18px;
+}
+svg.curve{width:100%; height:auto; display:block;}
+
+/* ============ FOOTNOTE / MANIFESTO ============ */
+.manifesto{
+  border-left:3px solid var(--carimbo);
+  padding-left:24px;
+  margin:0 auto;
+  width:80%;
+}
+.manifesto p{
+  font-style:italic;
+  font-size:18px;
+  color:var(--ink);
+  margin:0;
+  line-height:1.55;
+}
+.manifesto .attr{
+  font-family:var(--mono);
+  font-style:normal;
+  font-size:11.5px;
+  color:var(--cinza-texto);
+  margin-top:10px;
+  display:block;
+}
+
+footer{
+  border-top:3px double var(--linha-forte);
+  padding:34px 0 50px;
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--cinza-texto);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+/* fade-in utility */
+.fade-in{
+  animation:fadeIn 0.6s ease both;
+}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(8px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+::selection{background:var(--ouro); color:var(--branco-doc);}
+
+
+/* Controla a imagem responsiva */
+.notas-img {
+    flex: 0 0 35%; /* A imagem ocupa exatamente 35% da largura do bloco */
+    max-width: 350px; /* Limita o tamanho máximo em telas gigantes */
+    height: auto; /* Mantém a proporção sem distorcer ou criar barras */
+    display: block;
+}
+
+/* Responsividade para telas menores (Celulares) */
+@media (max-width: 768px) {
+    .notas-img {
+        flex: none;
+        width: 100%; /* Imagem expande na largura total do celular */
+        max-width: 100%;
+    }
+}
+
+
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- ============ HEADER ============ -->
+<header class="top">
+  <div class="eyebrow"><span class="num">Reflexão</span></div>
+  <h1 class="title">A Fila <em>Furada</em></h1>
+  <h2 class="title">na Área Fiscal Raiz</h2>
+  <p class="subtitle">Todo coach de concurso vende a mesma ideia: <strong>é só uma fila</strong>. Estude firme, persista, e a sua vez chega. Na área fiscal raiz, isso é uma verdade/mentira parcial — e os que mais perdem com ela são os candidatos medianos.</p>
+  <p class="subtitle">Abaixo: um modelo simulável para estimar sua situação e alinhar suas expectativas.</p>
+  </div>
+</header>
+
+<!-- ============ TESE ============ -->
+<section id="tese">
+  <div class="section-head">
+    <span class="idx">01</span>
+    <h2>A Tese</h2>
+    <span class="desc">Por que "persistência" não é a história inteira</span>
+  </div>
+
+  <div class="thesis-grid">
+    <div class="thesis-text">
+      <p>O discurso padrão de quem vende curso, mentoria ou "acompanhamento de estudos" é sedutor: concurso é uma fila, e quem entrou primeiro e não desiste, mais cedo ou mais tarde chega na frente. Resiliência importaria mais que inteligência. Há um fundo de verdade nisso — <span class="highlight">mas só se todo mundo na fila tivesse a mesma capacidade de andar</span>.</p>
+      <p>Na <strong>área fiscal raiz</strong> isso não acontece. O salário atrativo atrai, todo ano, uma leva de gente de QI muito alto que <strong>entrou na fila bem depois</strong> — pessoas inteligentes vindas das mais variadas origens, que estavam mal remuneradas ou subaproveitadas onde estavam e decidiram tentar a área fiscal. E como a prova recompensa raciocínio lógico, estatística, contabilidade e economia, ela ainda atrai com força um contingente de gente com formação técnica forte (engenharias da Poli, ITA, IME, formações militares como Naval, AFA, AMAN, entre muitas outras). Esses são só exemplos de um grupo bem maior. O ponto é: eles não esperam a vez. Furam a fila — começam mais tarde, estudam menos tempo, e ainda assim ultrapassam quem está na luta há anos.</p>
+      <p>O resultado é uma fila que <strong>nunca anda na ordem que entrou</strong>. Quem mais sofre com isso é justamente o candidato mediano — aquele que faz tudo "certo" segundo a cartilha do coach, mas vê gente nova entrando e passando na frente, ano após ano. Os super inteligentes se favorecem dessa dinâmica. Os outliers nem participam dela — estão em outro jogo.</p>
+      <p>E a vazão de vagas é mais ilusória do que parece: a cada edital, a fila não esvazia só pelas vagas preenchidas — ela continua lotada de gente que já tentou várias vezes e nunca passou em nada, presa no mesmo bolsão de 500 a 1.000 candidatos muito bem preparados, perdendo por detalhes.</p>
+    </div>
+
+    <div class="imagem">
+      <img src="imagem_fila.png" alt="Ilustração de uma fila de pessoas, com algumas pessoas entrando na frente da fila e outras saindo dela.">
+      <br>
+    </div>
+  </div>
+
+  <div class="manifesto">
+    <p>"Persistir é o preço de entrada, não a garantia. A maioria dos candidatos medianos que fazem tudo certo não 'destravam' com o tempo — eles apenas garantem presença na briga de foice a cada concurso, sempre embolados no mesmo mar de 500 a 1.000 bem preparados, decididos por detalhes. Pode estudar mais 500, mais 1.000 horas, e ainda assim não há garantia: enquanto ele espera a vez, gente nova e mais capaz continua entrando e furando a fila na frente dele."</p>
+    <span class="attr">— premissa central do modelo, seção 04</span>
+  </div>
+</section>
+
+<!-- ============ SIMULADOR ============ -->
+<section id="simulador">
+  <div class="section-head">
+    <span class="idx">02</span>
+    <h2>O Simulador</h2>
+    <span class="desc">Ajuste os parâmetros e veja onde você se encaixa</span>
+  </div>
+  <p class="lead">Cada parâmetro abaixo carrega meu palpite de <strong>peso e direção</strong> de impacto. Isso não é estatística oficial — é a tentativa de formalizar o que quem está nesse meio sente na pele.</p>
+
+  <!-- PANEL: HISTÓRICO -->
+  <div class="panel">
+    <span class="panel-tag mixed">Base cognitiva</span>
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Histórico de estudo<span class="sub">como você era antes do concurso entrar na sua vida</span></div>
+        <span class="factor-weight">PESO: ALTO · proxy de disciplina + base</span>
+      </div>
+      <div class="pill-group" data-factor="historico">
+        <button class="pill" data-value="0">Vagabundo</button>
+        <button class="pill" data-value="1">Mediano</button>
+        <button class="pill" data-value="2">Mediano/vagabundo, mas evidentemente inteligente</button>
+        <button class="pill active" data-value="3">Sempre estudioso, boa escola, boas notas</button>
+      </div>
+    </div>
+
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Ensino superior<span class="sub">filtro institucional + sinal de seleção prévia</span></div>
+        <span class="factor-weight">PESO: ALTO · correlaciona com QI mas não é causal</span>
+      </div>
+      <div class="pill-group" data-factor="superior">
+        <button class="pill" data-value="0">Privada "meia boca"</button>
+        <button class="pill" data-value="1">Privada top</button>
+        <button class="pill active" data-value="2">Faculdade pública</button>
+        <button class="pill" data-value="3">ITA / IME / Esc. Naval / AFA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: QI -->
+  <div class="panel">
+    <span class="panel-tag pos">Multiplicador exponencial</span>
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">QI estimado (percentil)<span class="sub">quanto mais perto do percentil 99, menos horas você precisa para o mesmo resultado</span></div>
+        <span class="factor-weight">PESO: ALTO · relação não-linear / quase exponencial</span>
+      </div>
+      <div class="slider-wrap">
+        <div class="qi-main-slider" id="qiMainSlider">
+          <div class="slider-readout">
+            <span class="val" id="qi-val">75<span class="unit">º percentil</span></span>
+            <span class="hint" id="qi-hint">≈ QI 110 (escala DP 15)</span>
+          </div>
+          <input type="range" id="qi" min="40" max="99" value="75" step="1">
+          <div class="scale-marks"><span style="left:0%">40</span><span style="left:33.9%">60</span><span style="left:67.8%">80</span><span style="left:100%">99</span></div>
+        </div>
+
+        <div class="outlier-toggle">
+          <label class="outlier-check">
+            <input type="checkbox" id="outlierCheck">
+            <span>É um outlier acima do percentil 99? <br><em>(raro — campo opcional, ex.: NAZLI)</em></span>
+          </label>
+          <div class="outlier-panel" id="outlierPanel" hidden>
+            <span class="hint">Esse perfil não está mais na mesma escala — a curva de retorno por hora estudada é tão mais inclinada que ele se torna competitivo com uma fração do esforço que os demais precisam, e dificilmente fica de fora de qualquer concurso fiscal, depois de estudar um número mínimo de horas.</span>
+            <img src="imagem_messi.png" alt="Imagem de Messi" class="notas-img">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: TEMPO + ADERENCIA -->
+  <div class="panel">
+    <span class="panel-tag pos">Esforço aplicado</span>
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Tempo de estudo acumulado<span class="sub">o retorno por hora estudada depende do seu QI — quanto mais alto, mais rápido você sobe</span></div>
+        <span class="factor-weight">PESO: ALTO · retorno decrescente forte após certo ponto</span>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-readout">
+          <span class="val" id="horas-val">2.200<span class="unit">horas</span></span>
+          <span class="hint">Existe gente passando com 2.000h e gente não passando com 5.000h</span>
+        </div>
+        <input type="range" id="horas" min="200" max="6000" value="2200" step="100">
+        <div class="scale-marks"><span style="left:0%">200h</span><span style="left:22.4%">1.500h</span><span style="left:56.9%">3.500h</span><span style="left:100%">6.000h</span></div>
+      </div>
+    </div>
+
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Aderência a boas práticas<span class="sub">ciclo de estudos, revisão espaçada, volume de questões, simulados</span></div>
+        <span class="factor-weight">PESO: ALTO · multiplica a eficácia das horas estudadas</span>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-readout">
+          <span class="val" id="aderencia-val">70<span class="unit">%</span></span>
+          <span class="hint">Mil horas mal usadas valem menos que 600h bem usadas</span>
+        </div>
+        <input type="range" id="aderencia" min="0" max="100" value="70" step="5">
+        <div class="scale-marks"><span style="left:0%">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: IDADE -->
+  <div class="panel">
+    <span class="panel-tag mixed">Janela biológica</span>
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Idade<span class="sub">a partir dos 40, a chance cai de forma mais acentuada</span></div>
+        <span class="factor-weight">PESO: BAIXO-MÉDIO · penalidade crescente após os 40</span>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-readout">
+          <span class="val" id="idade-val">28<span class="unit">anos</span></span>
+          <span class="hint">Memória, energia de estudo e tempo de pista disponível</span>
+        </div>
+        <input type="range" id="idade" min="18" max="55" value="28" step="1">
+        <div class="scale-marks"><span style="left:0%">18</span><span style="left:59.5%">40</span><span style="left:100%">55</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: CONCURSO -->
+  <div class="panel">
+    <span class="panel-tag mixed">O alvo escolhido</span>
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Quantidade de vagas<span class="sub">define o tamanho relativo da "elite suficiente"</span></div>
+        <span class="factor-weight">PESO: ALTO · define o corte exigido</span>
+      </div>
+      <div class="pill-group" data-factor="vagas">
+        <button class="pill" data-value="0">Muito poucas (&lt;10)</button>
+        <button class="pill active" data-value="1">Poucas (10–49)</button>
+        <button class="pill" data-value="2">Médio (50–99)</button>
+        <button class="pill" data-value="3">Muitas (100–200)</button>
+        <button class="pill" data-value="4">Enorme (&gt;200)</button>
+      </div>
+    </div>
+
+    <div class="factor-row">
+      <div>
+        <div class="factor-label">Atratividade do fisco<span class="sub">ex.: SEFAZ SP/RJ/SC, ISS SP/RJ ≈ alta; fiscos menores/menos badalados ≈ baixa</span></div>
+        <span class="factor-weight">PESO: ALTO · empurra mais candidatos bons pro mesmo concurso</span>
+      </div>
+      <div class="pill-group" data-factor="atratividade">
+        <button class="pill" data-value="1">Baixa (1)</button>
+        <button class="pill active" data-value="2">Média (2)</button>
+        <button class="pill" data-value="3">Alta (3)</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ RESULTADO ============ -->
+<section id="resultado">
+  <div class="section-head">
+    <span class="idx">03</span>
+    <h2>O Veredito</h2>
+    <span class="desc">Sua chance estimada de aprovação neste cenário</span>
+  </div>
+
+  <div class="dashboard">
+    <div class="gauge-block gauge-only">
+      <div class="gauge-label">Probabilidade estimada de aprovação</div>
+      <svg id="gaugeSvg" viewBox="0 0 240 150" width="100%" height="190"></svg>
+      <div class="gauge-verdict" id="verdictText">—</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Curva de rendimento: % de acerto vs. horas de estudo</h3>
+    <div class="chart-note" id="chartNote">A curva achata progressivamente, mas a inclinação inicial e o teto dependem do seu QI: quanto maior, mais rápido você sobe e mais alto consegue chegar. O marcador mostra sua posição atual.</div>
+    <svg class="curve" id="curveSvg" viewBox="0 0 900 360"></svg>
+  </div>
+</section>
+
+<!-- ============ NOTAS ============ -->
+<section id="notas">
+  <div class="section-head">
+    <span class="idx">04</span>
+    <h2>Notas Metodológicas</h2>
+    <span class="desc">As premissas por trás dos números</span>
+  </div>
+  <p class="lead">Este modelo é uma <strong>formalização de uma teoria pessoal</strong>, não um estudo estatístico validado. As ponderações (pesos, curvas, exponenciais) refletem a percepção de quem observa o meio de perto, traduzida em números para fins de visualização. Ele <strong>não considera nesta versão</strong> a variável de cotas — análise da ampla concorrência apenas, como ponto de partida.</p>
+  <p class="lead" style="margin-top:14px;">Pontos centrais: o QI muda a forma da curva de aproveitamento, não só a velocidade — alguém com QI mais alto sobe mais rápido desde a primeira hora de estudo e consegue chegar bem mais perto do topo antes de achatar; alguém com QI mais baixo sobe mais devagar e estaciona num teto mais baixo, mesmo estudando por anos. Aderência a boas práticas multiplica (não soma) a eficácia das horas; concursos com poucas vagas e fiscos atrativos elevam fortemente o corte exigido por concentrar mais dos "melhores" candidatos no mesmo edital.</p>
+
+</section>
+
+<footer>
+  <span>Documento simulado · não constitui garantia de aprovação em concurso público</span>
+  <span>Modelo de teoria pessoal — área fiscal raiz, ampla concorrência</span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+
+  // ===================== STATE =====================
+  const state = {
+    historico: 3,
+    superior: 2,
+    qi: 75,
+    outlierActive: false,
+    horas: 2200,
+    aderencia: 70,
+    idade: 28,
+    vagas: 1,
+    atratividade: 2
+  };
+
+  // ===================== PILL HANDLING =====================
+  document.querySelectorAll('.pill-group').forEach(group=>{
+    const factor = group.dataset.factor;
+    group.querySelectorAll('.pill').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        group.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state[factor] = parseFloat(btn.dataset.value);
+        update();
+      });
+    });
+  });
+
+  // ===================== SLIDERS =====================
+  const qiSlider = document.getElementById('qi');
+  const horasSlider = document.getElementById('horas');
+  const aderenciaSlider = document.getElementById('aderencia');
+  const idadeSlider = document.getElementById('idade');
+
+  function fmtInt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+
+  // ===================== PERCENTIL -> QI (média 100, DP 15) =====================
+  // Aproximação racional de Acklam para a inversa da CDF normal padrão (alta precisão).
+  function invNormalCDF(p){
+    if(p <= 0) p = 0.0001;
+    if(p >= 1) p = 0.9999;
+    const a=[-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+              1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b=[-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+              6.680131188771972e+01, -1.328068155288572e+01];
+    const c=[-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+              -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d=[7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    const plow = 0.02425;
+    let q, r;
+    if(p < plow){
+      q = Math.sqrt(-2*Math.log(p));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+             ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    } else if(p <= 1-plow){
+      q = p-0.5; r = q*q;
+      return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q /
+             (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+    } else {
+      q = Math.sqrt(-2*Math.log(1-p));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+              ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    }
+  }
+  function qiFromPercentile(pct){
+    const z = invNormalCDF(pct/100);
+    return Math.round(100 + 15*z);
+  }
+
+  qiSlider.addEventListener('input', e=>{
+    state.qi = parseFloat(e.target.value);
+    document.getElementById('qi-val').innerHTML = state.qi + '<span class="unit">º percentil</span>';
+    const qiEquiv = qiFromPercentile(state.qi);
+    document.getElementById('qi-hint').textContent = `≈ QI ${qiEquiv} (escala DP 15)`;
+    update();
+  });
+
+  // ===================== OUTLIER (>percentil 99) =====================
+  const outlierCheck = document.getElementById('outlierCheck');
+  const outlierPanel = document.getElementById('outlierPanel');
+
+  outlierCheck.addEventListener('change', e=>{
+    state.outlierActive = e.target.checked;
+    outlierPanel.hidden = !state.outlierActive;
+    qiSlider.disabled = state.outlierActive;
+    document.getElementById('qiMainSlider').style.opacity = state.outlierActive ? '0.4' : '1';
+    update();
+  });
+
+  horasSlider.addEventListener('input', e=>{
+    state.horas = parseFloat(e.target.value);
+    document.getElementById('horas-val').innerHTML = fmtInt(state.horas) + '<span class="unit">horas</span>';
+    update();
+  });
+  aderenciaSlider.addEventListener('input', e=>{
+    state.aderencia = parseFloat(e.target.value);
+    document.getElementById('aderencia-val').innerHTML = state.aderencia + '<span class="unit">%</span>';
+    update();
+  });
+  idadeSlider.addEventListener('input', e=>{
+    state.idade = parseFloat(e.target.value);
+    document.getElementById('idade-val').innerHTML = state.idade + '<span class="unit">anos</span>';
+    update();
+  });
+
+  // ===================== MODEL =====================
+  // QI factor: exponential-ish boost above ~percentile 85
+  function qiFactor(qiPct, horas){
+    if(state.outlierActive){
+      // an outlier above p99 sits beyond the normal QI scale entirely — this
+      // isn't "a bit more talented", it's a different regime where the curve
+      // of return-per-hour-studied is dramatically steeper than anyone else's.
+      return 1 + 8.5;
+    }
+    // normalize 40-99 -> 0-1, then apply convex curve
+    const norm = (qiPct - 40) / (99-40);
+    // the tail accelerates later (from ~90 instead of ~85) but much more
+    // sharply, so the last few points of the slider (95-99) matter far more
+    // than moving from, say, 70 to 85.
+    const tail = Math.pow(Math.max(0, (qiPct-90)/9), 3.2) * 3.2;
+    return norm * (1 + tail);
+  }
+
+  // Study time -> "% acerto". QI changes the SHAPE of the curve directly —
+  // both how fast it climbs from the start AND the ceiling it approaches —
+  // matching the reference picture where higher-QI curves separate from
+  // lower-QI curves from hour zero, not after some shared "easy" stretch.
+  // Same hours invested, higher QI always yields more — and the gap widens
+  // with more hours, since low QI curves flatten out hard while high QI
+  // curves keep climbing (decelerating, but much more gently) toward 90s+.
+  function pctAcertoFromHoras(horas, qiPct, aderenciaPct){
+    if(state.outlierActive){
+      return pctAcertoOutlier(horas, aderenciaPct);
+    }
+
+    const aderFactor = 0.55 + (aderenciaPct/100)*0.55; // 0.55x to 1.10x
+    const qiNorm = Math.max(0, qiPct-40) / (99-40); // 0 (qi 40) to 1 (qi 99)
+
+    // Power-law climb curve: pct = tetoNominal * (1 - (1+a*h)^-b). Calibrated
+    // against two reference anchors: percentil 90 hits ~70/80/85% at
+    // 1.500/3.500/6.000h, and percentil 80 hits ~73% at 2.700h. A linear
+    // relationship between QI and the nominal ceiling parameter fits both
+    // anchors well — the earlier curve was overstating how much percentile
+    // alone separates two "good" candidates in this range.
+    const a = 0.009436, b = 0.39190;
+    const tetoBase = 78.6, ganho = 34.46; // tetoNominal = tetoBase + ganho*qiNorm
+    const tetoNominal = tetoBase + qiNorm*ganho;
+
+    const effHoras = horas * aderFactor;
+    const pct = tetoNominal * (1 - Math.pow(1 + a*effHoras, -b));
+    return Math.max(0, Math.min(96, pct));
+  }
+
+  // Outliers (>p99) follow the same power-law family as everyone else, but
+  // climb dramatically faster from hour zero and reach a much higher ceiling
+  // — matching the "blue curve" in the reference picture: quick to a high
+  // plateau, then still gaining gently all the way to ~95% at 6.000h, never
+  // a flat plateau and never an artificial S-shaped "belly" near the start.
+  function pctAcertoOutlier(horas, aderenciaPct){
+    const aderFactor = 0.92 + (aderenciaPct/100)*0.16; // 0.92x to 1.08x — barely sensitive
+    const a = 0.01958, b = 0.39190, teto = 112.29;
+    const effHoras = horas * aderFactor;
+    const pct = teto * (1 - Math.pow(1 + a*effHoras, -b));
+    return Math.max(0, Math.min(96, pct));
+  }
+
+  function idadePenalty(idade){
+    if(idade <= 40) return 1.0;
+    const over = idade-40;
+    return Math.max(0.35, 1 - Math.pow(over/15, 1.5)*0.55);
+  }
+
+  function historicoFactor(v){ return [0.30, 0.60, 0.80, 1.15][v]; }
+  function superiorFactor(v){ return [0.45, 0.68, 0.80, 1.30][v]; }
+
+  // Personal score: composite
+  function personalScore(){
+    const pctAcerto = pctAcertoFromHoras(state.horas, state.qi, state.aderencia);
+    const qf = qiFactor(state.qi, state.horas);
+    const hf = historicoFactor(state.historico);
+    const sf = superiorFactor(state.superior);
+    const ip = idadePenalty(state.idade);
+
+    // weighted composite, scaled to ~0-100. The "% acerto estimado" is by far
+    // the dominant driver — it's literally what decides the exam — so it
+    // carries most of the weight; QI, school history and degree only nudge
+    // the result around it.
+    const base = (pctAcerto/91) * 100; // dominant driver
+    const composite = base * 0.60
+                     + (qf*28) * 0.14
+                     + (hf*42) * 0.13
+                     + (sf*42) * 0.13;
+    const final = composite * ip;
+    // outliers (>p99) are allowed to overflow past 100 — they don't compete
+    // on the same curve as everyone else, so the cap that applies to normal
+    // candidates would erase exactly the advantage this field exists to model.
+    const scoreMax = state.outlierActive ? 220 : 100;
+    return {score: Math.max(0, Math.min(scoreMax, final)), pctAcerto, qf, hf, sf, ip};
+  }
+
+  // Cutoff required score: depends on vagas + atratividade
+  // Cutoff required score: continuous model based on what fraction of the
+  // real "páreo real" pool (~500 of ~1.250 prepared candidates) the vacancies
+  // represent. Doubling vacancies (e.g. 50->100) still draws from roughly the
+  // same fixed pool of prepared people, so the cutoff should ease gradually,
+  // not jump as if the exam suddenly became much easier.
+  function cutoffScore(){
+    // representative vacancy count for each bucket (midpoint-ish, not the edge)
+    const vagasRepr = [5, 30, 75, 150, 300][state.vagas];
+    const pool = 800; // real pool of strong, well-prepared competitors is
+                       // larger than just the "páreo real" 500 once you count
+                       // people who are merely very good (not yet elite) —
+                       // even big exams draw from a deep bench.
+    const frac = vagasRepr / pool;
+    const x = Math.log(frac);
+    // calibrated so frac~0.006 (~5 vagas) -> ~88, frac~0.375 (~300 vagas) -> ~50
+    const loX = Math.log(5/pool), loY = 88;
+    const hiX = Math.log(300/pool), hiY = 50;
+    const slope = (hiY-loY)/(hiX-loX);
+    const base = loY + slope*(x-loX);
+    const atratBoost = (state.atratividade-1)*7; // 0, 7, 14
+    return Math.max(28, Math.min(94, base + atratBoost));
+  }
+
+  // Probability from gap between personal score and cutoff, via logistic
+  function probability(personal, cutoff){
+    const gap = personal - cutoff;
+    const p = 1/(1+Math.exp(-gap/9));
+    let prob = Math.max(0.5, Math.min(97, p*100));
+    if(state.outlierActive){
+      // an outlier above p99 isn't really competing on the same curve as
+      // everyone else — but this only kicks in once they've put in a real
+      // minimum of study time (~1.000h). Below that, raw talent alone still
+      // struggles against people who know the exam's specific rules and
+      // patterns — the floor fades out smoothly as hours drop toward zero.
+      const floorAbsurdo = 90; // a single fixed "absurd" floor, not a tunable rarity
+      const horasFloorCenter = 1000, horasFloorWidth = 500;
+      const horasReadiness = 1/(1+Math.exp(-(state.horas-horasFloorCenter)/(horasFloorWidth/4)));
+      const effectiveFloor = prob + (floorAbsurdo - prob) * horasReadiness;
+      prob = Math.max(prob, effectiveFloor);
+    }
+    return prob;
+  }
+
+  // ===================== GAUGE =====================
+  function drawGauge(prob){
+    const svg = document.getElementById('gaugeSvg');
+    const cx=120, cy=130, r=95;
+    const startAngle = Math.PI; // 180deg
+    const endAngle = 0;
+    const frac = prob/100;
+    const angle = startAngle + (endAngle-startAngle)*frac;
+
+    function arcPath(a0, a1, radius){
+      const x0 = cx + radius*Math.cos(a0);
+      const y0 = cy - radius*Math.sin(a0);
+      const x1 = cx + radius*Math.cos(a1);
+      const y1 = cy - radius*Math.sin(a1);
+      const largeArc = Math.abs(a1-a0) > Math.PI ? 1 : 0;
+      return `M ${x0} ${y0} A ${radius} ${radius} 0 ${largeArc} 1 ${x1} ${y1}`;
+    }
+
+    let color = '#8a2e22';
+    if(prob >= 66) color = '#2e6b50';
+    else if(prob >= 33) color = '#a9842f';
+
+    const needleX = cx + (r-10)*Math.cos(angle);
+    const needleY = cy - (r-10)*Math.sin(angle);
+
+    svg.innerHTML = `
+      <path d="${arcPath(Math.PI, 0, r)}" stroke="rgba(240,238,228,0.15)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="${arcPath(Math.PI, angle, r)}" stroke="${color}" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy}" x2="${needleX}" y2="${needleY}" stroke="#f0eee4" stroke-width="2.5"/>
+      <circle cx="${cx}" cy="${cy}" r="6" fill="#f0eee4"/>
+      <text x="${cx}" y="${cy-22}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="34" font-weight="700" fill="#f0eee4">${prob.toFixed(0)}%</text>
+    `;
+  }
+
+  // ===================== CURVE CHART =====================
+  function drawCurve(state, pctAcertoCurrent){
+    const svg = document.getElementById('curveSvg');
+    const W=900, H=360, padL=60, padR=30, padT=30, padB=50;
+    const plotW = W-padL-padR, plotH = H-padT-padB;
+
+    const maxHoras = 6000;
+    const maxPct = 96;
+
+    function xPos(h){ return padL + (h/maxHoras)*plotW; }
+    function yPos(p){ return padT + plotH - (p/100)*plotH; }
+
+    // generate curve points using same model but fixed qi/aderencia at current slider values
+    let pathD = '';
+    const steps = 120;
+    for(let i=0;i<=steps;i++){
+      const h = (i/steps)*maxHoras;
+      const pct = pctAcertoFromHoras(h, state.qi, state.aderencia);
+      const x = xPos(h), y = yPos(pct);
+      pathD += (i===0? `M ${x} ${y}` : ` L ${x} ${y}`);
+    }
+
+    // gridlines
+    let grid = '';
+    [0,20,40,60,80,96].forEach(p=>{
+      const y = yPos(p);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#c9c2a6" stroke-width="1" stroke-dasharray="3,4"/>`;
+      grid += `<text x="${padL-12}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#54544a">${p}%</text>`;
+    });
+    [0,1500,3000,4500,6000].forEach(h=>{
+      const x = xPos(h);
+      grid += `<text x="${x}" y="${H-padB+22}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#54544a">${(h/1000).toFixed(1).replace('.0','')}k h</text>`;
+    });
+
+    // current point marker
+    const curX = xPos(state.horas);
+    const curY = yPos(pctAcertoCurrent);
+    const marker = `
+      <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H-padB}" stroke="#a9842f" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/>
+      <circle cx="${curX}" cy="${curY}" r="7" fill="#1f4d3a" stroke="#fbfaf5" stroke-width="2.5"/>
+      <text x="${curX}" y="${curY-16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1f4d3a">${pctAcertoCurrent.toFixed(0)}%</text>
+    `;
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = `
+      ${grid}
+      <path d="${pathD}" fill="none" stroke="#2e6b50" stroke-width="3"/>
+      ${marker}
+      <text x="${W/2}" y="${H-12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#54544a" letter-spacing="0.05em">HORAS DE ESTUDO ACUMULADAS</text>
+    `;
+  }
+
+  // ===================== BREAKDOWN + UPDATE =====================
+  function update(){
+    const ps = personalScore();
+    const cutoff = cutoffScore();
+    const prob = probability(ps.score, cutoff);
+
+    drawGauge(prob);
+    drawCurve(state, ps.pctAcerto);
+
+    const chartNoteEl = document.getElementById('chartNote');
+    if(state.outlierActive){
+      chartNoteEl.textContent = 'Esta curva mede % de acerto técnico na prova — não a chance de aprovação. Um outlier acima do percentil 99 costuma render menos % de acerto bruto que um "grinder" de milhares de horas, mas ainda assim sai na frente no resultado final, porque entrega isso com uma fração do esforço e da técnica que os demais precisam.';
+    } else {
+      chartNoteEl.textContent = 'A curva achata progressivamente, mas a inclinação inicial e o teto dependem do seu QI: quanto maior, mais rápido você sobe e mais alto consegue chegar. O marcador mostra sua posição atual.';
+    }
+
+    // verdict text
+    const verdictEl = document.getElementById('verdictText');
+    let verdict, sub;
+    if(prob >= 70){
+      verdict = 'No grupo dos que aprovam quase sempre';
+      sub = 'margem confortável sobre o corte estimado';
+    } else if(prob >= 45){
+      verdict = 'No páreo, mas na zona de empate técnico';
+      sub = 'aprovação depende de detalhes e do edital específico';
+    } else if(prob >= 20){
+      verdict = 'Abaixo da linha de corte estimada';
+      sub = 'ainda no funil, mas precisa fechar a lacuna';
+    } else {
+      verdict = 'Distante do corte para este concurso';
+      sub = 'considere mais tempo, mais aderência, ou outro edital';
+    }
+    verdictEl.innerHTML = `${verdict}<span class="sub">${sub}</span>`;
+  }
+
+  update();
+
+})();
+</script>
+
+</body>
+</html>
